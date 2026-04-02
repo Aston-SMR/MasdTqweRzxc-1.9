@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MTR系統</title>
+
+<style>
+body {
+    margin:0;
+    background:#000;
+    color:#fff;
+    font-family:sans-serif;
+}
+
+.container {
+    padding:10px;
+}
+
+.cards {
+    display:grid;
+    grid-template-columns:repeat(6,1fr);
+    gap:5px;
+    margin-bottom:10px;
+}
+
+.card {
+    background:#222;
+    padding:10px;
+    text-align:center;
+    border-radius:6px;
+}
+
+.buttons {
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:5px;
+    margin-bottom:10px;
+}
+
+button {
+    padding:10px;
+    font-size:16px;
+    border:none;
+    border-radius:6px;
+}
+
+.action {
+    background:#444;
+    color:#fff;
+}
+
+.result {
+    display:flex;
+    justify-content:space-around;
+    margin-top:10px;
+}
+
+.box {
+    flex:1;
+    margin:2px;
+    padding:10px;
+    text-align:center;
+    border-radius:6px;
+}
+
+.m { background:#0055ff; }
+.t { background:#ff9900; }
+.r { background:#00aa55; }
+
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="cards" id="cards"></div>
+
+<div class="buttons" id="keys"></div>
+
+<div class="buttons">
+    <button class="action" onclick="skip()">不補</button>
+    <button class="action" onclick="next()">下一局</button>
+    <button class="action" onclick="clearRound()">清除本局</button>
+    <button class="action" onclick="clearAll()">清除歷史</button>
+</div>
+
+<div class="result">
+    <div class="box m" id="m">M</div>
+    <div class="box t" id="t">T</div>
+    <div class="box r" id="r">R</div>
+</div>
+
+</div>
+
+<script>
+
+let order = ["P1","P2","B1","B2","P3","B3"];
+let index = 0;
+let data = {};
+
+const cardsDiv = document.getElementById("cards");
+
+order.forEach(k=>{
+    let d=document.createElement("div");
+    d.className="card";
+    d.id=k;
+    d.innerText=k;
+    cardsDiv.appendChild(d);
+});
+
+const keys = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+const keyDiv = document.getElementById("keys");
+
+keys.forEach(k=>{
+    let b=document.createElement("button");
+    b.innerText=k;
+    b.onclick=()=>input(k);
+    keyDiv.appendChild(b);
+});
+
+function input(v){
+    if(index>=6) return;
+    let key = order[index];
+    data[key]=v;
+    document.getElementById(key).innerText=v;
+    index++;
+    if(index>=4) calc();
+}
+
+function skip(){
+    if(index>=6) return;
+    index++;
+    if(index>=4) calc();
+}
+
+function val(v){
+    if(v=="A") return 1;
+    if(["J","Q","K","10"].includes(v)) return 0;
+    return parseInt(v);
+}
+
+function calc(){
+
+    let p = val(data.P1||0)+val(data.P2||0)+val(data.P3||0);
+    let b = val(data.B1||0)+val(data.B2||0)+val(data.B3||0);
+
+    p%=10;
+    b%=10;
+
+    // M
+    document.getElementById("m").innerText = p>b ? "閒" : "莊";
+
+    // T (簡化版)
+    let t = (p-b);
+    document.getElementById("t").innerText = t>=0 ? "閒" : "莊";
+
+    // R (尾數)
+    let r = (p+b)%10;
+    document.getElementById("r").innerText = r>=5 ? "閒" : "莊";
+}
+
+function next(){
+    index=0;
+    data={};
+    order.forEach(k=>{
+        document.getElementById(k).innerText=k;
+    });
+}
+
+function clearRound(){
+    next();
+}
+
+function clearAll(){
+    next();
+    document.getElementById("m").innerText="M";
+    document.getElementById("t").innerText="T";
+    document.getElementById("r").innerText="R";
+}
+
+</script>
+
+</body>
+</html>
